@@ -1,0 +1,68 @@
+﻿[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "weather-disaster-agent"
+version = "1.0.0"
+description = "Real-time multi-hazard weather and disaster forecasting for any lat/lon"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.12"
+authors = [
+    {name = "weather-disaster-agent contributors"},
+]
+keywords = ["weather", "disaster", "forecasting", "agent", "multi-hazard", "earthquake", "flood", "wildfire"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "aiohttp>=3.9.5",
+    "aiofiles>=23.2.1",
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.29.0",
+    "click>=8.1.7",
+    "pydantic>=2.7.1",
+    "python-dotenv>=1.0.1",
+    "python-multipart>=0.0.9",
+    "PyYAML>=6.0.1",
+    "numpy>=1.26.4",
+    "anthropic>=0.29.0",
+    "openai>=1.35.0",
+    "APScheduler>=3.10.4",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.3.0",
+    "transformers>=4.41.0",
+    "sentence-transformers>=3.0.0",
+    "chronos-forecasting>=1.3.0",
+    "Pillow>=10.3.0",
+]
+dev = [
+    "pytest>=8.2.2",
+    "pytest-asyncio>=0.23.7",
+]
+
+[project.scripts]
+weather-agent = "agent.main:cli"
+
+[tool.setuptools.packages.find]
+include = ["agent*", "tools*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

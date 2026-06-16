@@ -1,0 +1,158 @@
+agent:
+  name: weather-disaster-agent
+  version: "1.0.0"
+  description: "Real-time multi-hazard weather and disaster forecasting for any lat/lon"
+  port: 8013
+  host: "0.0.0.0"
+  log_level: "INFO"
+  data_dir: "./data"
+  models_dir: "./models"
+
+server:
+  host: "0.0.0.0"
+  port: 8013
+  workers: 1
+  reload: false
+
+data_collection:
+  default_radius_km: 500
+  earthquake_min_magnitude: 3.0
+  earthquake_lookback_days: 7
+  fire_lookback_days: 1
+  news_lookback_days: 7
+  max_earthquakes: 20
+  max_fires: 50
+  max_news_items: 30
+  request_timeout_seconds: 30
+  concurrent_sources: true
+
+apis:
+  openmeteo_url: "https://api.open-meteo.com/v1/forecast"
+  usgs_earthquake_url: "https://earthquake.usgs.gov/fdsnws/event/1/query"
+  nasa_firms_url: "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+  gdacs_rss_url: "https://www.gdacs.org/xml/rss.xml"
+  reliefweb_url: "https://api.reliefweb.int/v1/reports"
+  openmeteo_forecast_days: 7
+  openmeteo_hourly_hours: 48
+
+forecast:
+  chronos_model: "amazon/chronos-t5-large"
+  swin_model: "microsoft/swin-transformer"
+  forecast_horizon_days: 7
+  time_series_context_hours: 48
+  satellite_analysis_enabled: true
+  use_heuristic_fallback: true
+  confidence_threshold: 0.6
+
+alert_thresholds:
+  extreme_heat_celsius: 40.0
+  extreme_cold_celsius: -20.0
+  heavy_rain_mm_day: 50.0
+  very_heavy_rain_mm_day: 100.0
+  extreme_rain_mm_day: 150.0
+  strong_wind_ms: 20.0       # Gale force
+  very_strong_wind_ms: 28.0  # Storm force
+  hurricane_wind_ms: 32.0    # Hurricane / typhoon
+  storm_surge_wind_threshold_ms: 25.0
+  earthquake_watch_magnitude: 5.0
+  earthquake_warning_magnitude: 6.0
+  earthquake_emergency_magnitude: 7.0
+  earthquake_depth_tsunami_km: 70.0
+  fire_frp_threshold_mw: 50.0
+  fire_density_per_100km2: 5
+  flash_flood_scs_cn_threshold: 70.0
+  flash_flood_rain_mm_hour: 25.0
+  uv_extreme_index: 11
+  visibility_low_km: 1.0
+
+alert_levels:
+  - INFO       # 1 — awareness only
+  - ADVISORY   # 2 — monitor conditions
+  - WATCH      # 3 — hazard possible in 24–48h
+  - WARNING    # 4 — hazard imminent within 24h
+  - EMERGENCY  # 5 — life-threatening / take immediate action
+
+llm:
+  primary_provider: "claude"
+  fallback_chain: ["claude", "openai", "ollama"]
+  claude_model: "claude-opus-4-8"
+  openai_model: "gpt-4o"
+  ollama_model: "llama3"
+  ollama_base_url: "http://localhost:11434"
+  max_tokens: 4096
+  temperature: 0.2
+  max_retries: 3
+  retry_delay_seconds: 1.0
+  stream: false
+
+hf_models:
+  chronos_t5:
+    model_id: "amazon/chronos-t5-large"
+    task: "time-series-forecasting"
+    cache_dir: "./models/chronos"
+  swin_transformer:
+    model_id: "microsoft/swin-transformer"
+    task: "image-classification"
+    cache_dir: "./models/swin"
+  bge_large:
+    model_id: "BAAI/bge-large-en-v1.5"
+    task: "text-embedding"
+    cache_dir: "./models/bge"
+  bge_reranker:
+    model_id: "BAAI/bge-reranker-large"
+    task: "reranking"
+    cache_dir: "./models/bge_reranker"
+  bart_cnn:
+    model_id: "facebook/bart-large-cnn"
+    task: "summarization"
+    cache_dir: "./models/bart"
+  idle_unload_seconds: 600
+
+knowledge_updater:
+  arxiv_categories:
+    - "cs.CV"
+    - "eess.SP"
+    - "physics.ao-ph"
+    - "cs.LG"
+    - "cs.AI"
+  arxiv_max_results: 30
+  semantic_scholar_queries:
+    - "deep learning weather forecasting"
+    - "satellite image storm detection"
+    - "flood prediction machine learning"
+    - "earthquake early warning neural network"
+    - "wildfire detection remote sensing"
+  domain_keywords:
+    - "weather forecasting"
+    - "numerical weather prediction"
+    - "satellite imagery"
+    - "flood prediction"
+    - "earthquake detection"
+    - "wildfire detection"
+    - "storm surge"
+    - "tropical cyclone"
+    - "LSTM meteorology"
+    - "transformer time series"
+    - "climate extremes"
+    - "disaster risk reduction"
+    - "NWP ensemble"
+    - "precipitation nowcasting"
+  recency_weight: 0.6
+  relevance_weight: 0.4
+  top_n_papers: 10
+  schedule_day: "sun"
+  schedule_hour: 2
+  schedule_minute: 0
+
+memory:
+  db_path: "./data/agent_memory.db"
+  max_sessions: 10000
+  session_ttl_days: 365
+
+quality_gates:
+  min_weather_data_fields: 5
+  max_alert_generation_seconds: 10
+  min_report_words: 200
+  max_report_generation_seconds: 60
+  earthquake_alert_magnitude_gate: 5.0
+  require_llm_narrative: true

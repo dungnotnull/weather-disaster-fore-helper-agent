@@ -1,0 +1,94 @@
+version: "3.9"
+
+services:
+  weather-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: weather-disaster-agent:latest
+    container_name: weather-disaster-agent
+    ports:
+      - "8013:8013"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - NASA_FIRMS_API_KEY=${NASA_FIRMS_API_KEY:-}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
+      - CLAUDE_MODEL=${CLAUDE_MODEL:-claude-opus-4-8}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o}
+      - PRIVACY_MODE=${PRIVACY_MODE:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - weather_data:/app/data
+      - weather_models:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8013/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    profiles: []
+
+  weather-agent-gpu:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: weather-disaster-agent:latest
+    container_name: weather-disaster-agent-gpu
+    ports:
+      - "8013:8013"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - NASA_FIRMS_API_KEY=${NASA_FIRMS_API_KEY:-}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - OLLAMA_BASE_URL=http://ollama-gpu:11434
+      - PRIVACY_MODE=${PRIVACY_MODE:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - weather_data:/app/data
+      - weather_models:/app/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    depends_on:
+      - ollama-gpu
+    profiles:
+      - gpu
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: weather-ollama
+    volumes:
+      - weather_ollama_models:/root/.ollama
+    restart: unless-stopped
+    profiles: []
+
+  ollama-gpu:
+    image: ollama/ollama:latest
+    container_name: weather-ollama-gpu
+    volumes:
+      - weather_ollama_models:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    profiles:
+      - gpu
+
+volumes:
+  weather_data:
+  weather_models:
+  weather_ollama_models:
